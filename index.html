@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رتّل: راجع حفظك للقرآن</title>
+<meta name="description" content="اقرأ من حفظك، وشاهد كل كلمة تظهر عندما تنطقها، واستمع إلى النطق الصحيح لأي خطأ.">
+<meta name="theme-color" content="#0d2260">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Readex+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "@tilawa/core/web": "https://cdn.jsdelivr.net/npm/@tilawa/core@3.0.0/dist/web.js",
+  "onnxruntime-web/all": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.all.min.mjs"
+} }
+</script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button id="openPicker" class="place" type="button" aria-haspopup="dialog"><span id="placeName" data-t="choose">Choose a surah</span><small id="placeWhere"></small></button>
+    <div class="tools">
+      <button type="button" class="quiet language"></button>
+      <button id="openSettings" type="button" class="quiet" aria-haspopup="dialog" data-t="settings">Settings</button>
+    </div>
+  </header>
+
+  <main dir="ltr">
+    <button id="nextPage" class="turn left" type="button" aria-label="Next page" data-t-label="next">‹</button>
+    <div id="page" class="page" lang="ar" dir="rtl"></div>
+    <button id="prevPage" class="turn right" type="button" aria-label="Previous page" data-t-label="previous">›</button>
+    <section id="review" class="review" aria-label="Words to go over" data-t-label="toReview" hidden></section>
+  </main>
+
+  <section class="desk" aria-label="Recite" data-t-label="recite">
+    <div class="say">
+      <p id="status" role="status">Opening the page</p>
+      <progress id="progress" max="100" value="0" hidden></progress>
+      <button id="openReview" class="list-again" type="button" hidden></button>
+      <button id="hearLast" class="play" type="button" data-t="hearIt" hidden>Hear it</button>
+    </div>
+    <button id="record" class="star" type="button" aria-label="Recite">
+      <i></i><i></i>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="mic" d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v4"/><rect class="stop" x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+    </button>
+    <div class="aid">
+      <button id="toggleText" type="button">Cover the page</button>
+      <div class="tips">
+        <p data-t="tapWord">Tap any word to hear it or its whole ayah.</p>
+        <p id="help" data-t="stuck" hidden>Stuck? Press and hold the page for a light.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <a class="me" href="https://x.com/sadmoefps" target="_blank" rel="noopener" aria-label="sadmoefps on X" data-t-label="onX"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><bdi dir="ltr">@sadmoefps</bdi></a>
+  </footer>
+</div>
+
+<section id="welcome" class="welcome" hidden>
+  <button type="button" class="quiet language"></button>
+  <div id="welcomeStar" class="logo">
+    <svg viewBox="-54 -54 108 108" aria-hidden="true">
+      <path d="M0-50 14.6-35.4H35.4V-14.6L50 0 35.4 14.6V35.4H14.6L0 50-14.6 35.4H-35.4V14.6L-50 0-35.4-14.6V-35.4H-14.6Z"/>
+      <path class="gold" pathLength="100" d="M0-50 14.6-35.4H35.4V-14.6L50 0 35.4 14.6V35.4H14.6L0 50-14.6 35.4H-35.4V14.6L-50 0-35.4-14.6V-35.4H-14.6Z"/>
+    </svg>
+    <h1 data-t="name">رتّل</h1>
+  </div>
+  <p id="welcomeLine" role="status"></p>
+  <button id="welcomeGo" type="button" class="begin" data-t="retry" hidden>Try again</button>
+</section>
+
+<div id="lantern" aria-hidden="true"></div>
+
+<div id="menu" class="menu" popover>
+  <p id="menuWord" lang="ar" dir="rtl"></p>
+  <p id="menuNote"></p>
+  <button id="menuShow" type="button" class="solid" data-t="showWord">Show this word</button>
+  <button id="menuHearWord" type="button" class="play" data-t="hearWord">Hear the word</button>
+  <button id="menuHearAyah" type="button" class="play" data-t="hearAyah">Hear the whole ayah</button>
+  <button id="menuStart" type="button" class="quiet" data-t="fromHere">Recite from this ayah</button>
+</div>
+
+<dialog id="picker" aria-label="Choose where to recite" data-t-label="pick">
+  <div class="top">
+    <input id="search" type="search" placeholder="Surah, page or ayah (2:255)" aria-label="Search" data-t-hint="searchHint" data-t-label="search" autocomplete="off">
+    <form method="dialog"><button class="quiet" data-t="close">Close</button></form>
+  </div>
+  <div class="tabs">
+    <button type="button" data-tab="surah" aria-pressed="true" data-t="surahs">Surah</button>
+    <button type="button" data-tab="juz" aria-pressed="false" data-t="juzs">Juz</button>
+    <button type="button" data-tab="rub" aria-pressed="false" data-t="rubs">Rubʿ</button>
+  </div>
+  <div id="list" class="list"></div>
+</dialog>
+
+<dialog id="settings" aria-label="Settings" data-t-label="settings">
+  <label><span data-t="checkFor">Check my recitation for</span>
+    <select id="checks">
+      <option value="words" data-t="words">Words only</option>
+      <option value="letters" data-t="letters">Words and letters</option>
+      <option value="tajweed" data-t="tajweed">Words, letters and tajweed</option>
+    </select>
+  </label>
+  <label><span data-t="sheikh">Sheikh for whole ayahs</span>
+    <select id="reciter">
+      <option value="husary" data-t="husary">Al-Husary</option>
+      <option value="husary-teaching" data-t="husaryTeaching">Al-Husary, teaching</option>
+      <option value="minshawi" data-t="minshawi">Al-Minshawi</option>
+      <option value="abdulbaset" data-t="abdulbaset">AbdulBaset AbdulSamad</option>
+      <option value="alafasy" data-t="alafasy">Al-Afasy</option>
+    </select>
+  </label>
+  <p class="fine" data-t="fine">Your voice is checked on this device and never uploaded. Corrections are suggestions and can be wrong. If you are unsure, play the recording of that word or ayah and check.</p>
+  <section class="credits">
+    <h2 data-t="credits">Credits</h2>
+    <dl>
+      <dt data-t="listening">Listening</dt><dd><a href="https://tilawa.dev" target="_blank" rel="noopener">Tilawa</a><span data-t="tilawa">, the model that follows your recitation</span></dd>
+      <dt data-t="recordings">Recordings</dt><dd><a href="https://quran.foundation" target="_blank" rel="noopener">Quran Foundation</a><span data-t="foundation"> and the sheikhs listed above</span></dd>
+      <dt data-t="quranText">Quran text</dt><dd><a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil</a><span data-t="tanzil"> Uthmani text, unchanged</span></dd>
+    </dl>
+  </section>
+  <form method="dialog"><button class="solid" data-t="done">Done</button></form>
+</dialog>
+<script src="data/quran-data.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

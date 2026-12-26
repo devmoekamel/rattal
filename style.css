@@ -1,0 +1,203 @@
+:root {
+  --lapis: #14307a;
+  --lapis-deep: #0d2260;
+  --gold: #e3b94f;
+  --sheet: #eff3fa;
+  --rule: #c9d4ec;
+  --ink: #101b3b;
+  --soft: #51608a;
+  --madder: #b4233c;
+  --blush: #ffb3a6;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { background: var(--sheet); }
+body { font: 400 1rem/1.5 'Readex Pro', sans-serif; color: var(--ink); }
+button, select, input { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+a { color: var(--lapis); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+body { overflow: hidden; }
+.app { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; background: radial-gradient(ellipse at 50% 35%, #1b3d95, var(--lapis) 45%, var(--lapis-deep)); }
+header { display: flex; justify-content: space-between; align-items: center; padding: .35rem clamp(.75rem, 3vw, 2rem); color: #fff; }
+.place { background: none; border: 0; text-align: start; padding: .4rem .6rem; border-radius: .6rem; display: grid; }
+.place span { font-size: 1.15rem; font-weight: 500; }
+.place span::after { content: ''; display: inline-block; width: .45rem; height: .45rem; border: solid; border-width: 0 2px 2px 0; rotate: 45deg; margin-block-end: .2rem; margin-inline-start: .6rem; }
+.place small { color: #c5d1f2; font-size: .85rem; }
+.quiet { background: none; border: 0; min-height: 2.75rem; padding: .4rem .9rem; border-radius: 2rem; font-weight: 500; }
+/* The page and its arrows keep their places in both languages; only the text beside them turns. */
+[dir="rtl"] .review { direction: rtl; }
+.tools { display: flex; }
+header button:hover, .turn:hover:not(:disabled) { background: #ffffff1f; }
+
+/* The whole page always fits: app.js picks the largest text size that does */
+main { position: relative; display: grid; grid-template-columns: 1fr minmax(0, 58rem) 1fr; align-items: center; padding: .25rem 1rem 2.4rem; min-height: 0; overflow: clip; }
+.page { grid-column: 2; color: #fff; font-family: 'Amiri Quran', serif; line-height: 1.95; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.text { text-align: justify; text-align-last: center; }
+.group-of-word { white-space: nowrap; }
+.turn { background: none; border: 0; color: #fff; font-size: 2.4rem; line-height: 1; width: 3.5rem; height: 3.5rem; border-radius: 50%; }
+.turn:disabled { opacity: .25; cursor: default; }
+.turn.left { grid-column: 1; justify-self: end; margin-inline-end: .5rem; }
+.turn.right { grid-column: 3; margin-inline-start: .5rem; }
+.title { font: inherit; line-height: 1.75; text-align: center; color: var(--gold); border-block: 1px solid #e3b94f80; }
+.basmala { text-align: center; }
+.marker, .mark { color: var(--gold); }
+.marker { position: relative; top: -.17em; } /* centred on the letters, level with the stars */
+
+/* A covered word is a star. It opens into the word when it is recited. */
+.word { position: relative; font: inherit; line-height: inherit; color: inherit; background: none; border: 0; padding: 0; transition: color .35s; }
+.word::before { content: ''; position: absolute; left: 50%; top: 1.22em; width: .46em; height: .46em; translate: -50% -50%; background: #cfdaf7; opacity: 0; scale: 3; transition: scale .35s ease-out, opacity .35s; pointer-events: none;
+  clip-path: polygon(50.0% 0.0%, 64.6% 14.6%, 85.4% 14.6%, 85.4% 35.4%, 100.0% 50.0%, 85.4% 64.6%, 85.4% 85.4%, 64.6% 85.4%, 50.0% 100.0%, 35.4% 85.4%, 14.6% 85.4%, 14.6% 64.6%, 0.0% 50.0%, 14.6% 35.4%, 14.6% 14.6%, 35.4% 14.6%); }
+.word:hover { color: #ffe9b0; }
+.word.hidden, .word.hidden:hover { color: transparent; }
+.word.hidden::before { opacity: .85; scale: 1; }
+.word.hidden:hover::before { opacity: 1; scale: 1.3; }
+.word.start.hidden::before { background: var(--gold); opacity: 1; scale: 1.45; }
+.word.hint, .word.playing:not(.hidden), .word.now:not(.hidden) { color: var(--gold); }
+.word.now.hidden::before, .word.playing.hidden::before { background: var(--gold); opacity: 1; scale: 1.7; }
+/* Said wrong: the word itself turns red */
+.word.wrong:not(.hidden, .playing), .word.note:not(.hidden, .playing) { color: #ff5f6e; }
+.word.missed { color: var(--blush); }
+.word.missed { text-decoration: underline dashed 2px var(--blush); text-underline-offset: .38em; }
+.word.missed.hidden { color: transparent; text-decoration: none; }
+.word.wrong.hidden::before, .word.note.hidden::before { background: #ff5f6e; opacity: 1; scale: 1.4; }
+.word.missed.hidden::before { background: none; clip-path: none; border: 2px solid var(--blush); border-radius: 50%; opacity: 1; }
+.word.added::after { content: ''; position: absolute; }
+.word.added::after { inset-inline-start: -.14em; top: 26%; bottom: 26%; border-inline-start: 3px solid var(--blush); }
+.word.lit, .word.lit.hidden { color: var(--gold); }
+.word.lit::before, .word.peek::before { opacity: 0 !important; }
+.word.peek::after { content: attr(data-text); position: absolute; inset: 0; border: 0; background: none; width: auto; height: auto; color: var(--gold); clip-path: inset(0 0 0 60%); animation: peek .8s ease-out; }
+@keyframes peek { from { opacity: 0; } }
+#lantern { position: fixed; left: -11rem; top: -11rem; width: 22rem; height: 22rem; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .2s; background: radial-gradient(circle, #ffd97a4d, #ffd97a24 40%, transparent 68%); }
+#lantern.on { opacity: 1; }
+.message { font: 400 1.1rem/1.6 'Readex Pro', sans-serif; text-align: center; padding: 2rem 1rem; }
+.message button { display: block; margin: 1rem auto 0; background: var(--gold); color: var(--lapis-deep); border: 0; border-radius: 2rem; padding: .7rem 1.4rem; font-weight: 500; }
+.arrive-next { animation: from-left .28s ease-out; }
+.arrive-prev { animation: from-right .28s ease-out; }
+@keyframes from-left { from { transform: translateX(-3rem); opacity: 0; } }
+@keyframes from-right { from { transform: translateX(3rem); opacity: 0; } }
+
+.desk { position: relative; z-index: 2; background: var(--sheet); display: grid; grid-template-columns: 1fr auto 1fr; gap: 0 1.5rem; align-items: center; padding: .6rem clamp(.75rem, 3vw, 2rem) .25rem; min-height: 4.25rem; box-shadow: 0 -1px 0 #0d226026; }
+.say { justify-self: end; text-align: end; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .4rem 1rem; }
+#status { font-weight: 500; text-wrap: balance; max-width: 26rem; }
+#status.bad { color: var(--madder); }
+progress { appearance: none; width: 10rem; height: 6px; border: 0; background: var(--rule); border-radius: 3px; overflow: hidden; }
+progress::-webkit-progress-bar { background: var(--rule); }
+progress::-webkit-progress-value { background: var(--lapis); }
+progress::-moz-progress-bar { background: var(--lapis); }
+.aid { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; }
+.aid p { color: var(--soft); font-size: .9rem; }
+#toggleText { display: inline-flex; align-items: center; gap: .55rem; background: none; border: 0; border-radius: 2rem; min-height: 2.75rem; padding: 0 .75rem; font-weight: 500; color: var(--lapis); }
+#toggleText:hover { background: #dbe4f5; }
+#toggleText::before { content: ''; width: 1.05rem; height: 1.05rem; border-radius: 50%; box-shadow: inset -.32rem -.16rem 0 0 var(--lapis); }
+#toggleText.covered::before { background: var(--gold); box-shadow: 0 0 0 .2rem #e3b94f59; }
+
+/* The eight-pointed star is two squares; the second one grows with the voice. */
+.star { --level: 0; position: relative; width: 6rem; height: 6rem; margin-top: -2.6rem; background: none; border: 0; display: grid; place-items: center; border-radius: 50%; }
+.star i { position: absolute; inset: 14%; background: var(--gold); border-radius: 4px; transition: transform .1s linear, background-color .2s; }
+.star i:nth-child(1) { transform: scale(calc(1 + var(--level) * .08)); }
+.star i:nth-child(2) { transform: rotate(45deg) scale(calc(1 + var(--level) * .22)); }
+.star:hover i { background: #efc968; }
+.star svg { position: relative; width: 2.2rem; fill: none; stroke: var(--lapis-deep); stroke-width: 1.8; stroke-linecap: round; }
+.star .stop { fill: var(--lapis-deep); display: none; }
+.star.on .mic { display: none; }
+.star.on .stop { display: block; }
+.star.busy i { animation: turn 2.4s linear infinite; }
+.star.busy i:nth-child(2) { animation-delay: -.3s; }
+@keyframes turn { to { transform: rotate(360deg); } }
+
+.play { display: inline-flex; align-items: center; gap: .6rem; background: none; border: 1.5px solid var(--lapis); color: var(--lapis); border-radius: 2rem; padding: .45rem 1.1rem; font-weight: 500; min-height: 2.75rem; white-space: nowrap; }
+.play::before { content: ''; border-left: .6rem solid; border-block: .38rem solid transparent; }
+.play.playing::before { width: .6rem; height: .7rem; border: 0; background: currentColor; }
+.play:hover, .play.playing { background: var(--lapis); color: #fff; }
+.list-again { background: var(--madder); color: #fff; border: 0; border-radius: 2rem; min-height: 2.75rem; padding: 0 1.1rem; font-weight: 500; white-space: nowrap; }
+.list-again:hover { background: #961b31; }
+.solid { background: var(--lapis); color: #fff; border: 0; border-radius: 2rem; min-height: 2.75rem; padding: 0 1.5rem; font-weight: 500; }
+
+/* Every mistake, ayah by ayah */
+.review { position: absolute; z-index: 1; inset: 0 0 0 auto; width: 25rem; overflow-y: auto; overscroll-behavior: contain; background: var(--sheet); padding: 1rem 1.25rem 3rem; border-top-left-radius: 1.25rem; }
+main.reviewing { padding-inline-end: 26rem; }
+.review h2 { font-size: 1.25rem; font-weight: 500; line-height: 1.3; }
+.review h3 { font-size: 1rem; font-weight: 500; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.review > .solid { width: 100%; margin: .5rem 0 1rem; }
+.group { border-top: 1px solid var(--rule); padding: .75rem 0; }
+.group ul { list-style: none; padding: 0; }
+.group li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding: .35rem 0; }
+.group b { justify-self: start; font: 400 1.8rem/2.1 'Amiri Quran', serif; color: var(--madder); }
+.group li span { color: var(--soft); font-size: .9rem; grid-row: 2; }
+.group li .play { grid-area: 1 / 2 / 3 / 3; }
+
+footer { background: var(--sheet); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.5rem; padding: 0 1rem calc(.4rem + env(safe-area-inset-bottom)); font-size: .85rem; color: var(--soft); }
+.me { display: inline-flex; align-items: center; gap: .45rem; font-weight: 500; color: var(--ink); text-decoration: none; min-height: 2rem; }
+.me:hover { text-decoration: underline; }
+.me svg { width: .95rem; fill: currentColor; }
+
+.menu { border: 0; border-radius: 1rem; padding: 1rem; margin: 0; inset: auto; color: var(--ink); background: #fff; box-shadow: 0 1rem 3rem #050f3066; width: 15rem; }
+.menu:popover-open { display: grid; gap: .5rem; justify-items: stretch; }
+.menu .play { justify-content: center; }
+#menuWord { font: 400 2.1rem/1.8 'Amiri Quran', serif; text-align: center; }
+#menuNote { text-align: center; color: var(--madder); }
+#menuNote:empty { display: none; }
+
+/* First visit: a gold line draws itself around the still star while the app gets ready */
+.welcome { position: fixed; inset: 0; z-index: 5; display: grid; align-content: center; justify-items: center; gap: 2rem; padding: 4rem 1.5rem; text-align: center; color: #fff; background: radial-gradient(ellipse at 50% 42%, #1b3d95, var(--lapis) 45%, var(--lapis-deep)); transition: opacity .8s; }
+.welcome.leaving { opacity: 0; pointer-events: none; }
+.welcome .language { position: absolute; top: .6rem; inset-inline-end: clamp(.75rem, 3vw, 2rem); }
+.welcome .quiet:hover { background: #ffffff1f; }
+.logo { --filled: 0; display: grid; place-items: center; width: clamp(13rem, 40vmin, 18rem); }
+.logo > * { grid-area: 1 / 1; }
+.logo svg { width: 100%; fill: none; stroke: #ffffff26; stroke-width: 1; stroke-linejoin: round; overflow: visible; }
+.logo .gold { stroke: var(--gold); stroke-width: 1.6; fill: var(--gold); fill-opacity: 0; stroke-dasharray: var(--filled) 200; transition: stroke-dasharray 1.6s ease-out, fill-opacity 1.2s ease-out; }
+.logo h1 { font-size: clamp(2.6rem, 8vmin, 3.6rem); font-weight: 500; line-height: 1; transition: color 1.2s ease-out; }
+.logo.ready .gold { fill-opacity: 1; }
+.logo.ready h1 { color: var(--lapis-deep); }
+#welcomeLine { font-size: clamp(1.15rem, 2.8vw, 1.5rem); line-height: 1.7; color: #dbe4fb; min-height: 3.4em; max-width: 32rem; text-wrap: balance; }
+.begin { background: var(--gold); color: var(--lapis-deep); border: 0; border-radius: 2rem; min-height: 3rem; padding: 0 2rem; font-weight: 500; }
+.begin:hover { background: #efc968; }
+
+dialog { border: 0; border-radius: 1.25rem; padding: 1.25rem; margin: auto; width: min(100vw - 1.5rem, 34rem); max-height: 88dvh; color: var(--ink); background: var(--sheet); }
+dialog::backdrop { background: #050f30b3; }
+#settings[open] { display: grid; gap: 1.25rem; }
+#settings label { display: grid; gap: .4rem; font-weight: 500; }
+#settings select { background: #fff; border: 1px solid var(--rule); border-radius: .7rem; padding: .75rem; font-weight: 400; }
+.fine { font-size: .9rem; color: var(--soft); }
+.credits { border-top: 1px solid var(--rule); padding-top: 1rem; }
+.credits h2 { font-size: 1rem; font-weight: 500; margin-bottom: .4rem; }
+.credits dl { display: grid; grid-template-columns: auto 1fr; gap: .3rem 1rem; font-size: .9rem; }
+.credits dt { color: var(--soft); }
+.credits dd { margin: 0; }
+#picker[open] { display: grid; grid-template-rows: auto auto 1fr; gap: .75rem; height: 88dvh; }
+.top { display: flex; gap: .5rem; }
+.top input { flex: 1; min-width: 0; background: #fff; border: 1px solid var(--rule); border-radius: .7rem; padding: .65rem .9rem; }
+.tabs { display: flex; gap: .4rem; }
+.tabs button { flex: 1; min-height: 2.75rem; border: 0; border-radius: .7rem; background: #dbe4f5; color: var(--lapis); font-weight: 500; }
+.tabs [aria-pressed="true"] { background: var(--lapis); color: #fff; }
+.list { overflow-y: auto; overscroll-behavior: contain; }
+.list button { display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: center; width: 100%; text-align: start; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: .55rem .5rem; min-height: 3.5rem; }
+.list button:hover { background: #fff; }
+.list .n { color: var(--soft); }
+.list small { display: block; color: var(--soft); font-size: .85rem; }
+.tips { display: grid; }
+.list [lang] { font: 400 1.5rem/1.6 'Amiri Quran', serif; }
+.list p { padding: 1rem .5rem; color: var(--soft); }
+
+@media (max-width: 60rem) {
+  .review { inset: auto 0 0; width: auto; max-height: 62%; border-top-right-radius: 1.25rem; }
+  main.reviewing { padding-inline-end: 1rem; }
+}
+@media (max-width: 46rem) {
+  main { grid-template-columns: 0 minmax(0, 1fr) 0; padding-inline: .75rem; }
+  main.reviewing { padding-inline-end: .75rem; }
+  .turn { display: none; }
+  .desk { grid-template-columns: 1fr; justify-items: center; gap: .1rem; }
+  .star { order: -1; width: 5.25rem; height: 5.25rem; }
+  .say { justify-self: center; justify-content: center; text-align: center; }
+  .aid { justify-content: center; }
+  footer { gap: 0 .9rem; font-size: .75rem; }
+  #lantern { width: 15rem; height: 15rem; left: -7.5rem; top: -7.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation-duration: .01s !important; }
+}

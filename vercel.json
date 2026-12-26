@@ -1,0 +1,10 @@
+{
+  "rewrites": [
+    { "source": "/media/word/:file", "destination": "https://audio.qurancdn.com/wbw/:file" },
+    { "source": "/media/ayah/alafasy/:file", "destination": "https://verses.quran.com/Alafasy/mp3/:file" },
+    { "source": "/media/ayah/minshawi/:file", "destination": "https://verses.quran.com/Minshawi/Murattal/mp3/:file" },
+    { "source": "/media/ayah/abdulbaset/:file", "destination": "https://verses.quran.com/AbdulBaset/Murattal/mp3/:file" },
+    { "source": "/media/ayah/husary/:file", "destination": "https://mirrors.quranicaudio.com/everyayah/Husary_64kbps/:file" },
+    { "source": "/media/ayah/husary-teaching/:file", "destination": "https://mirrors.quranicaudio.com/everyayah/Husary_Muallim_128kbps/:file" }
+  ]
+}
